@@ -62,7 +62,7 @@ class User {
   }
 
   getUserInfo() {
-    return { ...this, type: this.constructor.type }
+    throw new Error('Method "getUserInfo" must be implemented.');
   }
 }
 
@@ -77,6 +77,10 @@ class Student extends User {
     super(name, email, batch);
     this.learningPath = learningPath;
     this.#mentorId = null;
+  }
+
+  getUserInfo() {
+    return { ...this, type: Student.type }
   }
 
   assignMentor(mentorId) {
@@ -102,9 +106,14 @@ class Student extends User {
 class Mentor extends User {
   static type = 'Mentor';
   #studentsIds = new Set(); // PRIVATE
+  #skills = [];
 
   constructor(name, email, batch) {
     super(name, email, batch);
+  }
+
+  getUserInfo() {
+    return { ...this, type: Mentor.type }
   }
 
   addStudent(studentId) {
@@ -113,6 +122,14 @@ class Mentor extends User {
 
   getStudents() {
     return [...this.#studentsIds].map((id) => LearnableDB.getUserById(id));
+  }
+
+  addSkills(skills) {
+    this.#skills.push(...skills);
+  }
+
+  get skills() {
+    return [...this.#skills];
   }
 }
 
@@ -173,8 +190,16 @@ for (let i = 0; i < mentors.length; i++) {
 
 const mentor = LearnableDB.getUserById(mentors[0].id);
 console.log('MENTOR:', mentor);
+
+// ─── Mentor.getStudents() ────────────────────────────────────────────────────
 console.table(mentor.getStudents());
 console.log(`${mentor.name} has ${mentor.getStudents().length} students`);
+
+
+// ─── Mentor.skills (getter) ──────────────────────────────────────────────────
+// Retrieve the skills of a mentor using the getter
+mentor.addSkills(['Node.js', 'JavaScript', 'TypeScript']);
+console.log(`${mentor.name} has skills: ${mentor.skills.join(', ') || 'None'}`);
 
 
 // ─── LearnableDB.getUserById() ───────────────────────────────────────────────
